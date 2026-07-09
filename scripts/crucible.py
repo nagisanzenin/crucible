@@ -1305,7 +1305,46 @@ def build_parser():
     return p
 
 
+VERSION = "0.1.0"
+
+OVERVIEW = """
+  crucible — hard gates for the scientific method
+
+  You give the goal; crucible makes the study SOLID by refusing to let you skip
+  the three things that make homegrown studies lie:
+
+    Gate 0  pre-registration   lock the hypothesis + metric BEFORE any data
+    Gate 1  sample size         refuse an underpowered "confirmatory" result
+    Gate 2  blind judge         a separate grader, blind to the arms, must pass
+
+  Pipeline — each verb refuses out of order:
+
+    crucible new <id>          scaffold a study (edit definition.json + cases.jsonl)
+    crucible frame <id>        lint the design
+    crucible lock <id>         · Gate 0  freeze + hash the pre-registration
+    crucible power <id>        · Gate 1  required n / minimum detectable effect
+    crucible run <id>          execute arms × samples (refuses unlocked/underpowered)
+    crucible extract <id>      score via an oracle rule            (oracle metrics)
+    crucible judge-payload <id> --out P    emit a blind payload    (judge metrics)
+    crucible judge-apply <id> --receipts R · Gate 2  qualify + apply the judge
+    crucible analyze <id>      effect size + CI + test
+    crucible conclude <id>     verdict scoped to the evidence → report.md
+
+    crucible status <id>       gate dashboard        crucible studies   list all
+
+  Studies live under ~/crucible-studies/  (override with CRUCIBLE_HOME).
+  Guided flow: run the `crucible` skill. Design & rationale: docs/ in the repo.
+"""
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or argv[0] in ("help",):
+        print(OVERVIEW)
+        return
+    if argv[0] in ("--version", "-V", "version"):
+        print(f"crucible {VERSION}")
+        return
     args = build_parser().parse_args(argv)
     args.func(args)
 

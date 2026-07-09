@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax check (stdlib-only, no deps)
+        run: |
+          python3 -c "import ast; ast.parse(open('scripts/crucible.py').read()); print('crucible.py OK')"
+          python3 -c "import ast; ast.parse(open('hooks/prereg_guard.py').read()); print('prereg_guard.py OK')"
+
+      - name: Test suites — pipeline, gates, stats, edge, security
+        run: |
+          fail=0
+          for t in test_pipeline test_gates test_stats test_edge test_security; do
+            echo "::group::$t"
+            if python3 "tests/$t.py"; then echo "$t PASS"; else echo "$t FAIL"; fail=1; fi
+            echo "::endgroup::"
+          done
+          exit $fail
+
+      - name: Smoke — the overview renders and the CLI is wired
+        run: |
+          python3 scripts/crucible.py --version
+          python3 scripts/crucible.py help | head -3

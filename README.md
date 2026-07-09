@@ -38,7 +38,22 @@ Because enforcement lives in the verbs (Python), the hard gates hold on **any** 
 
 ## Status
 
-Pre-release. See [docs/01-architecture.md](docs/01-architecture.md) for the full design.
+Pre-release, but complete and tested: the deterministic core, the three hard gates, the blind judge, hooks, the skill, and a Codex twin all work, with five green test suites (pipeline, gates, kernel numerics, edge/decision-variants, and a security suite that proves every audited gate-bypass is closed).
+
+## Quickstart
+
+```bash
+CR="python3 scripts/crucible.py"      # or use the `crucible` skill for a guided flow
+$CR new my-study
+# edit ~/crucible-studies/my-study/definition.json + cases.jsonl
+$CR frame my-study && $CR lock my-study        # Gate 0: pre-register
+$CR power my-study && $CR run my-study          # Gate 1: power, then run
+$CR judge-payload my-study --out payload.json   # → grade with the crucible-judge agent
+$CR judge-apply my-study --receipts receipts.json   # Gate 2: qualify the judge
+$CR analyze my-study && $CR conclude my-study   # verdict → report.md
+```
+
+Run `crucible` with no arguments for the full map. A complete, gate-by-gate walkthrough is in [docs/02-worked-example.md](docs/02-worked-example.md); the design and its literature grounding are in [docs/00](docs/00-literature-review.html) and [docs/01](docs/01-architecture.md).
 
 ## Credits
 
