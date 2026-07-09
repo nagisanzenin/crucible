@@ -282,4 +282,27 @@ Frontmatter `name: crucible-judge`, `description:` naming the blindness ("Delibe
 
 ## Changelog (build deviations from this plan)
 
-- _(none yet — entries added as the build diverges from the spec above)_
+Recorded honestly, per the discipline this plugin enforces. Every item is a place the
+implementation diverged from §0–§13 above, and why.
+
+**Security hardening (post-audit, 2026-07-09).** A three-agent adversarial audit found all
+three gates bypassable because the verbs *trusted loose files on disk*. Fixed:
+
+- **Self-authenticating lock.** `load_lock` now verifies `sha256(canonical(lock.definition)) == lock.hash` on every read, so editing the frozen pre-registration in place is detected (was: never re-checked).
+- **Gate 1 re-derives n.** `run` computes required-n from the *locked* definition (`compute_required_n`), never from `power.json` — which is now a display cache. Closes both the "edit power.json" and the "power a favourable draft, then lock a harder delta" bypasses.
+- **Hash-chained ledger + conclude reads from it.** Each ledger entry carries `prev` = hash of the prior entry. `conclude` verifies the chain, checks `lock.hash == ledger-head lock`, and reads the authoritative gate facts (confirmatory, judge status, significant) from the *ledger*, not from `run.json`/`judge-card.json`/`analysis.json` (now display caches). Hand-writing those files, or editing a mid-chain ledger entry, is refused.
+- **Honest integrity model.** These make accidental/lazy gate-skipping impossible and single-file tampering *evident*. A determined local user with the code who rebuilds the entire chain consistently is out of scope — that is equivalent to running the study honestly, and no local tool without a secret can prevent it. Stated in the module docstring.
+- **RCE fixed.** Untrusted sample `id`s are validated against `^[A-Za-z0-9._-]+$` (`load_samples`) and shell interpolations are `shlex.quote`d (`_run_one`). A malicious case id is rejected before any command runs.
+
+**Contract deviations (design choices, recorded):**
+
+- **Judge payload shape** is `{success_criterion, scale, items:[{item_id, input, output}]}` (not the §4 `{sample_id, arm_token, output}` under `samples`). `input` was added because the judge needs the task to grade against; it is arm-invariant, so structural blindness holds. A self-check asserts each item has exactly these three keys.
+- **v1 analysis is independent-sample (unpaired).** The `paired` field was dropped from the schema. Newcombe / two-proportion-z (binary) and independent bootstrap + permutation (continuous) are used. This is *conservative* for paired designs (wider CI, larger p) — never anti-conservative in the typical positively-correlated case. Paired analysis (McNemar / paired bootstrap) is roadmap.
+- **`analysis_plan.test` is advisory.** The core runs the scale-appropriate test and only flags `spec_deviation` if the pre-registered test is incompatible with the metric scale (a compatibility set, not a string match) — this avoids the trap where pre-registering `welch_t` forced an automatic EXPLORATORY demotion.
+- **`threshold` decision kind** is evaluated like `superiority` in v1 (a documented simplification; a true one-sample-vs-threshold test is roadmap).
+- **`direction: "neq"`** is correctly two-sided (significant when the CI excludes 0 on either side).
+- **Multi-arm (>2 arms)** is allowed: baseline vs the first treatment is the gated primary comparison; every additional treatment gets a **Benjamini-Hochberg-corrected secondary** comparison recorded in `analysis.json` (never silently dropped).
+- **Advisory checks:** GRIM consistency is wired into `analyze` output; statcheck is reported as n/a (the core computes all statistics, so there is no reported triple to recheck); the blinding leak-scan and a full statcheck remain roadmap.
+- **`power` stays runnable pre-lock** as a planning calculator (with clean validation, no traceback on a malformed draft); the gate that matters (`run`) recomputes from the locked definition regardless.
+
+**Test suite (in `tests/`):** `test_pipeline` (oracle pipeline + Gate 0/1), `test_gates` (Gate 2 + hook + blindness), `test_stats` (kernel numerics), `test_edge` (continuous path, decision variants, degenerate inputs — 7 original bugs fixed and now regression-guarded), `test_security` (every audited exploit, proven closed). All green.
