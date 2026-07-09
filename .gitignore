@@ -1,0 +1,5 @@
+Claude-Production-Grade-Suite/
+__pycache__/
+*.pyc
+.crucible-tmp/
+.DS_Store

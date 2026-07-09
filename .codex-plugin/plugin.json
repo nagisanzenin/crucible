@@ -1,0 +1,16 @@
+{
+  "name": "crucible",
+  "version": "0.1.0",
+  "description": "Hard gates for the scientific method — pre-registration lock, computed sample-size, and a blind independent judge, enforced as gates the study pipeline refuses to pass. The deterministic core enforces the gates on any harness; on Codex the extra PreToolUse/Stop hooks degrade to advisory.",
+  "author": {
+    "name": "nagisanzenin"
+  },
+  "homepage": "https://github.com/nagisanzenin/crucible",
+  "keywords": ["scientific-method", "rigor", "pre-registration", "experiment", "evaluation", "ab-test", "statistics", "blind-judge", "reproducibility", "research"],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Crucible",
+    "category": "research"
+  }
+}

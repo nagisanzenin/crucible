@@ -1,0 +1,12 @@
+{
+  "name": "crucible",
+  "description": "Hard gates for the scientific method in agent-run studies.",
+  "owner": { "name": "nagisanzenin" },
+  "plugins": [
+    {
+      "name": "crucible",
+      "source": "./",
+      "description": "Pre-registration lock, computed sample-size, and a blind independent judge — enforced as gates the study pipeline refuses to pass."
+    }
+  ]
+}

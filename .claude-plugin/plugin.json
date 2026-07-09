@@ -1,0 +1,20 @@
+{
+  "name": "crucible",
+  "version": "0.1.0",
+  "description": "Hard gates for the scientific method — so an AI agent can't ship a study that fools itself. Pre-registration lock, computed sample-size, and a blind independent judge, enforced as gates the pipeline refuses to pass.",
+  "author": { "name": "nagisanzenin" },
+  "homepage": "https://github.com/nagisanzenin/crucible",
+  "keywords": [
+    "scientific-method",
+    "rigor",
+    "pre-registration",
+    "experiment",
+    "evaluation",
+    "ab-test",
+    "statistics",
+    "blind-judge",
+    "reproducibility",
+    "research"
+  ],
+  "license": "MIT"
+}

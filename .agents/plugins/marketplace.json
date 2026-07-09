@@ -1,0 +1,14 @@
+{
+  "name": "crucible",
+  "description": "Hard gates for the scientific method in agent-run studies — for Codex. Pre-register, power, and blind-judge a study so the conclusion holds up.",
+  "owner": {
+    "name": "nagisanzenin"
+  },
+  "plugins": [
+    {
+      "name": "crucible",
+      "source": "./",
+      "description": "Pre-registration lock, computed sample-size, and a blind independent judge, enforced by a deterministic core that refuses out of order. Shares the same skills/ and scripts/ as the Claude Code plugin; the core's gates hold on Codex, while the PreToolUse/Stop hooks degrade to advisory."
+    }
+  ]
+}
