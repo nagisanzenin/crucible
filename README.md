@@ -61,4 +61,4 @@ A generalization of patterns proven in [`effortmining`](https://github.com/nagis
 
 ## License
 
-MIT
+[MITNC-1.0](LICENSE)
